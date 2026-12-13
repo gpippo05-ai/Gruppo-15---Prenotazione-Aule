@@ -6,8 +6,14 @@
 package it.unisa.gruppo15.controller;
 
 import it.unisa.gruppo15.model.Archivio;
+import it.unisa.gruppo15.model.GestioneAule;
+import it.unisa.gruppo15.model.GestioneDocenti;
+import it.unisa.gruppo15.model.GestionePrenotazioni;
 import it.unisa.gruppo15.persistence.GestioneFile;
+import it.unisa.gruppo15.view.AuleView;
+import it.unisa.gruppo15.view.DocentiView;
 import it.unisa.gruppo15.view.MainView;
+import it.unisa.gruppo15.view.PrenotazioniView;
 
 /**
  * @brief Controller principale dell'applicazione.
@@ -42,21 +48,51 @@ public class MainController {
      * e configura le View e i Controller.
      */
     public void inizializza() {
-        throw new UnsupportedOperationException();
+        caricaArchivio();
+
+        GestioneAule gestioneAule = new GestioneAule(archivio);
+        GestioneDocenti gestioneDocenti = new GestioneDocenti(archivio);
+        GestionePrenotazioni gestionePrenotazioni = new GestionePrenotazioni(archivio);
+
+        auleController = new AuleController(
+                new AuleView(),
+                gestioneAule,
+                this::salvaArchivio
+        );
+
+        docentiController = new DocentiController(
+                new DocentiView(),
+                gestioneDocenti,
+                this::salvaArchivio
+        );
+
+        prenotazioniController = new PrenotazioniController(
+                new PrenotazioniView(),
+                gestionePrenotazioni,
+                gestioneAule,
+                gestioneDocenti,
+                this::salvaArchivio
+        );
+
+        auleController.inizializza();
+        docentiController.inizializza();
+        prenotazioniController.inizializza();
+
+        configuraNavigazione();
     }
 
     /**
      * @brief Visualizza la sezione di gestione delle aule.
      */
     public void mostraAule() {
-        throw new UnsupportedOperationException();
+        view.mostraSezione(auleController.getView().getRoot());
     }
 
     /**
      * @brief Visualizza la sezione di gestione dei docenti.
      */
     public void mostraDocenti() {
-        throw new UnsupportedOperationException();
+        view.mostraSezione(docentiController.getView().getRoot());
     }
 
     /**
@@ -64,14 +100,19 @@ public class MainController {
      * delle prenotazioni.
      */
     public void mostraPrenotazioni() {
-        throw new UnsupportedOperationException();
+        prenotazioniController.aggiornaVista();
+        view.mostraSezione(prenotazioniController.getView().getRoot());
     }
 
     /**
      * @brief Salva l'archivio corrente su file.
      */
     public void salvaArchivio() {
-        throw new UnsupportedOperationException();
+         try {
+            gestioneFile.salva(archivio);
+        } catch (RuntimeException e) {
+            view.mostraErrore(e.getMessage());
+        }
     }
 
     /**
@@ -79,7 +120,18 @@ public class MainController {
      * un archivio vuoto se il file non esiste.
      */
     private void caricaArchivio() {
-        throw new UnsupportedOperationException();
+        if (gestioneFile.esisteFile()) {
+            try {
+                archivio = gestioneFile.carica();
+
+            } catch (ClassNotFoundException | RuntimeException e) {
+                view.mostraErrore("Impossibile caricare l'archivio: " + e.getMessage());
+                archivio = new Archivio();
+            }
+
+        } else {
+            archivio = new Archivio();
+        }
     }
 
     /**
@@ -87,6 +139,10 @@ public class MainController {
      * di navigazione della schermata principale.
      */
     private void configuraNavigazione() {
-        throw new UnsupportedOperationException();
+          view.getBtnAule().setOnAction(e -> mostraAule());
+
+        view.getBtnDocenti().setOnAction(e -> mostraDocenti());
+
+        view.getBtnPrenotazioni().setOnAction(e -> mostraPrenotazioni());
     }
 }

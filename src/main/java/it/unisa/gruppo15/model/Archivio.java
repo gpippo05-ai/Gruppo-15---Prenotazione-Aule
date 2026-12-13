@@ -36,7 +36,7 @@ public class Archivio implements Serializable {
      * @brief Restituisce la mappa delle aule.
      * @return Mappa delle aule registrate.
      */
-    Map<String, Aula> getAule(){
+    public Map<String, Aula> getAule(){
         return aule;
     }
     
@@ -44,7 +44,7 @@ public class Archivio implements Serializable {
      * @brief Restituisce la mappa dei docenti.
      * @return Mappa dei docenti registrati.
      */
-    Map<String, Docente> getDocenti(){
+    public Map<String, Docente> getDocenti(){
         return docenti;
     }
     
@@ -52,7 +52,7 @@ public class Archivio implements Serializable {
      * @brief Restituisce la lista delle prenotazioni.
      * @return Lista delle prenotazioni registrate.
      */
-    List<Prenotazione> getPrenotazioni(){
+    public List<Prenotazione> getPrenotazioni(){
         return prenotazioni;
     }
 }

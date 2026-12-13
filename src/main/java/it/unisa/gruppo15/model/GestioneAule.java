@@ -6,6 +6,7 @@
 package it.unisa.gruppo15.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 /**
  *@brief Gestisce le operazioni relative alle aule.
@@ -29,7 +30,21 @@ public class GestioneAule implements Serializable{
      * @param aula Aula da inserire.
      */
     public void inserisciAula(Aula aula){
-        throw new UnsupportedOperationException();
+        if(aula == null){
+            throw new IllegalArgumentException("L'aula è null");
+        }
+        String codice = aula.getCodice();
+        if(codice == null){
+            throw new IllegalArgumentException("Il codice non uò essere nullo");
+        }
+        
+        if(esisteCodice(codice)){
+            throw new IllegalArgumentException("Esiste gia un aula con questo codice");
+        }
+        if (aula.getCapienza() <= 0) {
+            throw new IllegalArgumentException("La capienza deve essere maggiore di zero" );
+        }
+        archivio.getAule().put(codice, aula);
     }
     
     /**
@@ -38,7 +53,37 @@ public class GestioneAule implements Serializable{
      * @param nuoviDati Nuovi dati dell'aula.
      */
     public void modificaAula(String codice, Aula nuoviDati){
-        throw new UnsupportedOperationException();
+        if(!esisteCodice(codice)){
+            throw new IllegalArgumentException("L'aula non è stata trovata");
+        }
+        if(nuoviDati == null){
+            throw new IllegalArgumentException("I nuovidati non possono essere null");
+        }
+        String nuovoCodice = nuoviDati.getCodice();
+        if(nuovoCodice == null){
+           throw new IllegalArgumentException("Il codice non può essere vuoto");
+        }
+       
+        if (!codice.equals(nuovoCodice) && esisteCodice(nuovoCodice)) {
+    throw new IllegalArgumentException(
+        "Il nuovo codice è gia usato"
+    );
+}
+        if (nuoviDati.getCapienza() <= 0) {
+    throw new IllegalArgumentException(
+        "La capienza deve essere maggiore di zero"
+    );
+}
+        Aula aula = archivio.getAule().get(codice);
+        
+        archivio.getAule().remove(codice);
+        aula.setCodice(nuovoCodice);
+        aula.setNome(nuoviDati.getNome());
+        aula.setCapienza(nuoviDati.getCapienza());
+        aula.setEdificio(nuoviDati.getEdificio());
+        aula.setPiano(nuoviDati.getPiano());
+        
+        archivio.getAule().put(nuovoCodice, aula);
     }
     
     /**
@@ -46,7 +91,14 @@ public class GestioneAule implements Serializable{
      * @param codice Codice dell'aula da cancellare.
      */
     public void cancellaAula(String codice){
-        throw new UnsupportedOperationException();
+        if(!esisteCodice(codice)){
+            throw new IllegalArgumentException("Aula non trovata");
+        }
+        Aula aula = archivio.getAule().get(codice);
+        
+        if(!haPrenotazioni(aula)){
+            archivio.getAule().remove(codice);
+        }
     }
     
     /**
@@ -54,7 +106,7 @@ public class GestioneAule implements Serializable{
      * @return Lista delle aule.
      */
     public List<Aula> getAule(){
-        throw new UnsupportedOperationException();
+        return new ArrayList<>(archivio.getAule().values());
     }
     
     /**
@@ -63,7 +115,10 @@ public class GestioneAule implements Serializable{
      * @return Aula trovata oppure null.
      */
     public Aula cercaPerCodice(String codice){
-        throw new UnsupportedOperationException();
+        if(!esisteCodice(codice)){
+           return null;
+        }
+        return archivio.getAule().get(codice);
     }
     
     /**
@@ -72,7 +127,13 @@ public class GestioneAule implements Serializable{
      * @return Lista delle aule corrispondenti.
      */
     public List<Aula> cercaPerNome(String nome){
-        throw new UnsupportedOperationException();
+        List<Aula> risultato  = new ArrayList<>();
+        for(Aula aula : archivio.getAule().values()){
+            if(aula.getNome().equalsIgnoreCase(nome)){
+                risultato.add(aula);
+            }
+        }
+        return risultato;
     }
     
     /**
@@ -81,7 +142,13 @@ public class GestioneAule implements Serializable{
      * @return Lista delle aule che soddisfano il criterio
      */
     public List<Aula> cercaPerCapienza(int capienzaMinima){
-        throw new UnsupportedOperationException();
+        List<Aula> risultato  = new ArrayList<>();
+        for(Aula aula : archivio.getAule().values()){
+            if(aula.getCapienza() >= capienzaMinima){
+                risultato.add(aula);
+            }
+        }
+        return risultato;
     }
     
     /**
@@ -91,7 +158,7 @@ public class GestioneAule implements Serializable{
      *         false altrimenti.
      */
     public boolean esisteCodice(String codice){
-        throw new UnsupportedOperationException();
+        return archivio.getAule().containsKey(codice);
     }
     
     /**
@@ -101,7 +168,11 @@ public class GestioneAule implements Serializable{
      *         false altrimenti.
      */
     public boolean haPrenotazioni(Aula aula){
-        throw new UnsupportedOperationException();
+        for(Prenotazione prenotazione : archivio.getPrenotazioni()){
+            if(prenotazione.getAula().equals(aula))
+                return true;
+        }
+        return false;
     }
     
 }

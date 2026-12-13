@@ -5,11 +5,16 @@
  */
 package it.unisa.gruppo15.controller;
 
+import it.unisa.gruppo15.model.Aula;
+import it.unisa.gruppo15.model.Docente;
+import it.unisa.gruppo15.model.Prenotazione;
 import it.unisa.gruppo15.model.GestionePrenotazioni;
 import it.unisa.gruppo15.model.GestioneAule;
 import it.unisa.gruppo15.model.GestioneDocenti;
 import it.unisa.gruppo15.view.PrenotazioniView;
 
+import java.util.ArrayList;
+import java.util.List;
 /**
  * @brief Controller della gestione delle prenotazioni.
  *
@@ -50,7 +55,13 @@ public class PrenotazioniController {
      * @brief Configura la gestione degli eventi della View.
      */
     public void inizializza() {
-        throw new UnsupportedOperationException();
+        view.getBtnInserisci().setOnAction(e -> gestisciInserimento());
+        view.getBtnCancella().setOnAction(e -> gestisciCancellazione());
+        view.getBtnCancellaSerie().setOnAction(e -> gestisciCancellazioneSerie());
+        view.getBtnDisponibilita().setOnAction(e -> gestisciRicercaDisponibilita());
+        view.getBtnFiltra().setOnAction(e -> gestisciFiltro());
+
+        aggiornaVista();
     }
 
     /**
@@ -58,7 +69,11 @@ public class PrenotazioniController {
      * visualizzati nella View.
      */
     public void aggiornaVista() {
-        throw new UnsupportedOperationException();
+        view.aggiornaTabella(gestionePrenotazioni.getPrenotazioni());
+
+        view.aggiornaAule(gestioneAule.getAule());
+
+        view.aggiornaDocenti(gestioneDocenti.getDocenti());
     }
 
     /**
@@ -74,14 +89,54 @@ public class PrenotazioniController {
      * singola oppure ricorrente.
      */
     private void gestisciInserimento() {
-        throw new UnsupportedOperationException();
+        try {
+            Prenotazione prenotazione = view.leggiDatiPrenotazione();
+
+            if (view.isRicorrente()) {
+                gestionePrenotazioni.inserisciRicorrente(
+                        prenotazione,
+                        view.getTermineRicorrenza()
+                );
+            } else {
+                gestionePrenotazioni.inserisciPrenotazione(prenotazione);
+            }
+
+            azioneSalvataggio.run();
+            aggiornaVista();
+
+            view.mostraMessaggio("Prenotazione inserita correttamente.");
+
+        } catch (IllegalArgumentException e) {
+            view.mostraErrore(e.getMessage());
+        }
     }
 
     /**
      * @brief Gestisce la cancellazione di una prenotazione.
      */
     private void gestisciCancellazione() {
-        throw new UnsupportedOperationException();
+        Prenotazione selezionata = view.getPrenotazioneSelezionata();
+
+        if (selezionata == null) {
+            view.mostraErrore("Seleziona una prenotazione da cancellare.");
+            return;
+        }
+
+        if (!view.confermaCancellazione()) {
+            return;
+        }
+
+        try {
+            gestionePrenotazioni.cancellaPrenotazione(selezionata.getId());
+
+            azioneSalvataggio.run();
+            aggiornaVista();
+
+            view.mostraMessaggio("Prenotazione cancellata correttamente.");
+
+        } catch (IllegalArgumentException e) {
+            view.mostraErrore(e.getMessage());
+        }
     }
 
     /**
@@ -89,20 +144,91 @@ public class PrenotazioniController {
      * future appartenenti a una serie ricorrente.
      */
     private void gestisciCancellazioneSerie() {
-        throw new UnsupportedOperationException();
+        Prenotazione selezionata = view.getPrenotazioneSelezionata();
+
+        if (selezionata == null) {
+            view.mostraErrore("Seleziona una prenotazione della serie.");
+            return;
+        }
+
+        if (selezionata.getIdSerie() == null) {
+            view.mostraErrore("La prenotazione selezionata non appartiene a una serie ricorrente.");
+            return;
+        }
+
+        if (!view.confermaCancellazione()) {
+            return;
+        }
+
+        try {
+            int cancellate = gestionePrenotazioni.cancellaSerieFutura(
+                    selezionata.getIdSerie()
+            );
+
+            if (cancellate > 0) {
+                azioneSalvataggio.run();
+                aggiornaVista();
+            }
+
+            view.mostraMessaggio(
+                    "Prenotazioni future cancellate: " + cancellate
+            );
+
+        } catch (IllegalArgumentException e) {
+            view.mostraErrore(e.getMessage());
+        }
     }
 
     /**
      * @brief Gestisce la ricerca delle aule disponibili.
      */
     private void gestisciRicercaDisponibilita() {
-        throw new UnsupportedOperationException();
+          try {
+            List<Aula> disponibili = gestionePrenotazioni.cercaAuleDisponibili(
+                    view.getInizio(),
+                    view.getFine()
+            );
+
+            view.mostraDisponibilita(disponibili);
+
+        } catch (IllegalArgumentException e) {
+            view.mostraErrore(e.getMessage());
+        }
     }
 
     /**
      * @brief Gestisce il filtraggio delle prenotazioni.
      */
     private void gestisciFiltro() {
-        throw new UnsupportedOperationException();
+         Aula aula = view.getFiltroAula();
+        Docente docente = view.getFiltroDocente();
+
+        List<Prenotazione> risultato =
+                gestionePrenotazioni.getPrenotazioni();
+
+        if (aula != null) {
+            risultato = gestionePrenotazioni.filtraPerAula(
+                    aula.getCodice()
+            );
+        }
+
+        if (docente != null) {
+
+            List<Prenotazione> filtrate = new ArrayList<>();
+
+            for (Prenotazione p : risultato) {
+
+                if (p.getDocente().getEmail().equalsIgnoreCase(
+                        docente.getEmail())) {
+
+                    filtrate.add(p);
+                }
+            }
+
+            risultato = filtrate;
+        }
+
+        view.aggiornaTabella(risultato);
     }
+    
 }

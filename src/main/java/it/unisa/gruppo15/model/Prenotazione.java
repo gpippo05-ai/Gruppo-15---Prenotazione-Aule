@@ -154,7 +154,7 @@ public class Prenotazione implements Serializable{
      *         false altrimenti.
      */
     public boolean siSovrappone(LocalDateTime inizio, LocalDateTime fine){
-        throw new UnsupportedOperationException("Metodo non ancora implementato");
+        return this.inizio.isBefore(fine) && this.fine.isAfter(inizio);
     }
     
     

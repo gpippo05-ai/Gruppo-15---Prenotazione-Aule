@@ -8,7 +8,12 @@ package it.unisa.gruppo15.view;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
-
+import javafx.scene.control.Alert;
+import javafx.scene.layout.HBox;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 /**
  * @brief Rappresenta la schermata principale dell'applicazione.
  *
@@ -26,7 +31,54 @@ public class MainView {
      * @brief Costruisce la schermata principale.
      */
     public MainView() {
-        throw new UnsupportedOperationException();
+        root = new BorderPane();
+        
+        btnAule = new Button("Gestione Aule");
+        btnDocenti = new Button("Gestione Docenti");
+        btnPrenotazioni = new Button("Gestione Prenotazioni");
+        btnAule.setStyle(
+           "-fx-background-color: #1976D2; -fx-text-fill: white; -fx-font-weight: bold;"
+        );
+
+        btnDocenti.setStyle(
+           "-fx-background-color: #1976D2; -fx-text-fill: white; -fx-font-weight: bold;"
+        );
+
+        btnPrenotazioni.setStyle(
+           "-fx-background-color: #1976D2; -fx-text-fill: white; -fx-font-weight: bold;"
+        );
+
+        HBox menu = new HBox(20);
+
+       menu.getChildren().addAll(
+          btnAule,
+          btnDocenti,
+          btnPrenotazioni
+        );
+       
+       menu.setAlignment(Pos.CENTER);
+       menu.setPadding(new Insets(20));
+
+        root.setTop(menu);
+        
+        Label titolo = new Label("Benvenuto nel sistema!");
+        titolo.setStyle(
+          "-fx-font-size: 28px;" +
+          "-fx-font-weight: bold;" +
+          "-fx-text-fill: #1976D2;"
+        );
+
+        Label sottotitolo = new Label("Sistema di Prenotazione Aule");
+        sottotitolo.setStyle("-fx-font-size: 18px;");
+ 
+        Label istruzione = new Label("Seleziona una sezione per iniziare.");
+        istruzione.setStyle("-fx-font-size: 15px;");
+
+        VBox contenuto = new VBox(15);
+        contenuto.getChildren().addAll(titolo, sottotitolo, istruzione);
+        contenuto.setAlignment(Pos.CENTER);
+
+        root.setCenter(contenuto);
     }
 
     /**
@@ -42,7 +94,7 @@ public class MainView {
      * @param contenuto Contenuto da visualizzare.
      */
     public void mostraSezione(Node contenuto) {
-        throw new UnsupportedOperationException();
+        root.setCenter(contenuto);
     }
 
     /**
@@ -74,6 +126,12 @@ public class MainView {
      * @param messaggio Testo dell'errore.
      */
     public void mostraErrore(String messaggio) {
-        throw new UnsupportedOperationException();
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle("Errore");
+        alert.setHeaderText("Si è verificato un errore");
+        alert.setContentText(messaggio);
+
+        alert.showAndWait();
     }
 }

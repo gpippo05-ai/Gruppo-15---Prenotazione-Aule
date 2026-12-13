@@ -5,6 +5,7 @@
  */
 package it.unisa.gruppo15.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,7 +30,18 @@ public class GestioneDocenti {
      * @param docente Docente da inserire.
      */
     public void inserisciDocente(Docente docente){
-        throw new UnsupportedOperationException();
+        if(docente == null){
+            throw new IllegalArgumentException("Docente non puo essere null");
+        }
+        String email = docente.getEmail();
+        if(email == null){
+            throw new IllegalArgumentException("L'email non è valida");
+        }
+        if(esisteEmail(email)){
+            throw new IllegalArgumentException("L'email esiste gia");
+        }
+        archivio.getDocenti().put(email, docente);
+        
     }
     
     /**
@@ -38,15 +50,48 @@ public class GestioneDocenti {
      * @param nuoviDati Nuovi dati del docente.
      */
     public void modificaDocente(String email, Docente nuoviDati){
-        throw new UnsupportedOperationException();
+        if(!esisteEmail(email)){
+            throw new IllegalArgumentException("Docente non trovato");
+        }
+         if (nuoviDati == null) {
+        throw new IllegalArgumentException("I nuovi dati non possono essere null");
+    }
+         
+
+        String nuovaEmail = nuoviDati.getEmail();
+        
+        if(nuovaEmail == null){
+            throw new IllegalArgumentException("Email non valida");
+        }
+        if (!email.equals(nuovaEmail) && esisteEmail(nuovaEmail)) {
+    throw new IllegalArgumentException(
+        "L'email è gia esistente"
+    );
+}
+        
+        Docente docente = archivio.getDocenti().get(email);
+        archivio.getDocenti().remove(email);
+        docente.setEmail(nuovaEmail);
+        docente.setNome(nuoviDati.getNome());
+        docente.setCognome(nuoviDati.getCognome());
+
+        archivio.getDocenti().put(nuovaEmail, docente);
+
+
     }
     
     /**
      * @brief Cancella i dati di un docente privo di prenotazioni.
      * @param email E-mail del docente da cancellare.
      */
-    public void modificaAula(String email){
-        throw new UnsupportedOperationException();
+    public void cancellaDocente(String email){
+        if(!esisteEmail(email)){
+            throw new IllegalArgumentException("Docente non trovato");
+        }
+        Docente docente = archivio.getDocenti().get(email);
+        if(!haPrenotazioni(docente)){
+            archivio.getDocenti().remove(email);
+        }
     }
     
     /**
@@ -54,7 +99,25 @@ public class GestioneDocenti {
      * @return Lista dei docenti ordinata per cognome e nome.
      */
     public List<Docente> getDocenti(){
-        throw new UnsupportedOperationException();
+        List<Docente> risultato = new ArrayList<>(archivio.getDocenti().values());
+
+    for (int i = 0; i < risultato.size(); i++) {
+        for (int j = i + 1; j < risultato.size(); j++) {
+
+            Docente d1 = risultato.get(i);
+            Docente d2 = risultato.get(j);
+
+            int confronto = d1.getCognome().compareToIgnoreCase(d2.getCognome());
+
+            if (confronto > 0 || (confronto == 0 && d1.getNome().compareToIgnoreCase(d2.getNome()) > 0)) {
+
+                risultato.set(i, d2);
+                risultato.set(j, d1);
+            }
+        }
+    }
+
+    return risultato;
     }
     
     /**
@@ -63,7 +126,12 @@ public class GestioneDocenti {
      * @return Docente trovato oppure null.
      */
     public Docente cercaPerEmail(String email){
-        throw new UnsupportedOperationException();
+        if(!esisteEmail(email)){
+            return null;
+        }
+        return archivio.getDocenti().get(email);
+        
+            
     }
     
     /**
@@ -72,7 +140,13 @@ public class GestioneDocenti {
      * @return Lista dei docenti corrispondenti.
      */
     public List<Docente> cercaPerCognome(String cognome){
-        throw new UnsupportedOperationException();
+       List<Docente> risultato = new ArrayList<>();
+       for(Docente docente : archivio.getDocenti().values()){
+           if(docente.getCognome().equalsIgnoreCase(cognome)){
+               risultato.add(docente);
+           }
+       }
+       return risultato;
     }
     
     /**
@@ -82,7 +156,7 @@ public class GestioneDocenti {
      *         false altrimenti.
      */
     public boolean esisteEmail(String email){
-        throw new UnsupportedOperationException();
+        return archivio.getDocenti().containsKey(email);
     }
     
     /**
@@ -92,6 +166,11 @@ public class GestioneDocenti {
      *         false altrimenti.
      */
     public boolean haPrenotazioni(Docente docente){
-        throw new UnsupportedOperationException();
+        for(Prenotazione prenotazione : archivio.getPrenotazioni()){
+            if(prenotazione.getDocente().equals(docente))
+                return true;
+        }
+        return false;
     }
-}
+    
+ }
